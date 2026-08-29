@@ -244,6 +244,69 @@ class CardRecordsCliTest {
         Files.deleteIfExists(temporary.get());
     }
 
+    @Test
+    void inputStreamReadFailureReturnsInputIoAndPublishesNothing() throws IOException {
+        Path input = write("input.dat", card((byte) 'R'));
+        Path output = directory.resolve("result.dat");
+        CardRecordsCli cli = new CardRecordsCli(new DelegatingOperations() {
+            @Override public InputStream input(Path path, OpenOption... options) {
+                return new InputStream() {
+                    @Override public int read() throws IOException { throw new IOException("synthetic read failure"); }
+                };
+            }
+        });
+        Invocation result = invoke(cli, "card", input, output);
+        assertEquals(ExitCode.INPUT_IO.value(), result.code);
+        assertFalse(Files.exists(output));
+        assertNoTemporaryFiles(output);
+    }
+
+    @Test
+    void outputStreamWriteFailureReturnsOutputIoAndPublishesNothing() throws IOException {
+        Path input = write("input.dat", card((byte) 'W'));
+        Path output = directory.resolve("result.dat");
+        CardRecordsCli cli = new CardRecordsCli(new DelegatingOperations() {
+            @Override public OutputStream output(Path path, OpenOption... options) {
+                return new OutputStream() {
+                    @Override public void write(int value) throws IOException { throw new IOException("synthetic write failure"); }
+                };
+            }
+        });
+        Invocation result = invoke(cli, "card", input, output);
+        assertEquals(ExitCode.OUTPUT_IO.value(), result.code);
+        assertFalse(Files.exists(output));
+        assertNoTemporaryFiles(output);
+    }
+
+    @Test
+    void temporaryOutputUsesExclusiveCreateTempSeamWithSiblingAndOpaquePrefix() throws IOException {
+        Path input = write("input.dat", xref((byte) 'T'));
+        Path output = directory.resolve("result.dat");
+        AtomicReference<Path> requestedParent = new AtomicReference<>();
+        AtomicReference<String> requestedPrefix = new AtomicReference<>();
+        AtomicReference<Path> createdTemporary = new AtomicReference<>();
+        int[] invocations = {0};
+        CardRecordsCli cli = new CardRecordsCli(new DelegatingOperations() {
+            @Override public Path createTemp(Path parent, String prefix, FileAttribute<?>... attributes) throws IOException {
+                invocations[0]++;
+                requestedParent.set(parent);
+                requestedPrefix.set(prefix);
+                Path created = super.createTemp(parent, prefix, attributes);
+                createdTemporary.set(created);
+                assertTrue(Files.exists(created));
+                return created;
+            }
+        });
+        Invocation result = invoke(cli, "xref", input, output);
+        assertEquals(ExitCode.SUCCESS.value(), result.code, result.stderr);
+        assertEquals(1, invocations[0]);
+        assertEquals(output.getParent(), requestedParent.get());
+        assertEquals("." + output.getFileName() + ".", requestedPrefix.get());
+        assertEquals(output.getParent(), createdTemporary.get().getParent());
+        assertFalse(createdTemporary.get().equals(output));
+        assertArrayEquals(Files.readAllBytes(input), Files.readAllBytes(output));
+    }
+
     private void assertSuccessfulRoundTrip(String type, byte[] inputBytes, byte[] expected) throws IOException {
         Path input = write("input.dat", inputBytes);
         Path output = directory.resolve("result.dat");

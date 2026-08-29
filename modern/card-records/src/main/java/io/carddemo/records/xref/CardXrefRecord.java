@@ -12,7 +12,8 @@ public final class CardXrefRecord {
         this.cardNumber=Objects.requireNonNull(cardNumber); this.customerId=Objects.requireNonNull(customerId);
         this.accountId=Objects.requireNonNull(accountId); this.filler=filler.clone(); this.original=original.clone(); this.charset=charset;
     }
-    public String cardNumber(){return cardNumber;} public String customerId(){return customerId;} public String accountId(){return accountId;}
+    String cardNumber(){return cardNumber;} public String cardNumberLastFour(){return cardNumber.substring(Math.max(0,cardNumber.length()-4));}
+    public String customerId(){return customerId;} public String accountId(){return accountId;}
     public byte[] filler(){return filler.clone();} Charset charset(){return charset;} byte[] original(){return original.clone();}
     boolean unchangedFrom(CardXrefRecord d){return cardNumber.equals(d.cardNumber)&&customerId.equals(d.customerId)&&accountId.equals(d.accountId)&&Arrays.equals(filler,d.filler);}
     public CardXrefRecord withCardNumber(String v){return copy(v,customerId,accountId,filler);} public CardXrefRecord withCustomerId(String v){return copy(cardNumber,v,accountId,filler);}

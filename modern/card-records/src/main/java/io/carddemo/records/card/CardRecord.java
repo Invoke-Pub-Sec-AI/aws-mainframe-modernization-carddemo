@@ -20,9 +20,10 @@ public final class CardRecord {
         this.expirationDate = Objects.requireNonNull(expirationDate); this.activeStatus = Objects.requireNonNull(activeStatus);
         this.filler = filler.clone(); this.original = original.clone(); this.charset = charset;
     }
-    public String cardNumber() { return cardNumber; }
+    String cardNumber() { return cardNumber; }
+    public String cardNumberLastFour() { return cardNumber.substring(Math.max(0, cardNumber.length() - 4)); }
     public String accountId() { return accountId; }
-    public String cvv() { return cvv; }
+    String cvv() { return cvv; }
     public String embossedName() { return embossedName; }
     public String expirationDate() { return expirationDate; }
     public String activeStatus() { return activeStatus; }

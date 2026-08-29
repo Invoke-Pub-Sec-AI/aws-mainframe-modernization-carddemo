@@ -19,6 +19,7 @@ class CardRecordCodecTest {
         byte[] bytes = record("00000000123", "007");
         CardRecord value = codec.parse(bytes, SupportedCharsets.ascii());
         assertAll(() -> assertEquals("4999999999999999", value.cardNumber()),
+                () -> assertEquals("9999", value.cardNumberLastFour()),
                 () -> assertEquals("00000000123", value.accountId()), () -> assertEquals("007", value.cvv()),
                 () -> assertEquals("SENTINEL NAME" + " ".repeat(37), value.embossedName()),
                 () -> assertEquals("2026-12-31", value.expirationDate()), () -> assertEquals("Y", value.activeStatus()),
@@ -63,5 +64,10 @@ class CardRecordCodecTest {
         assertFalse(value.toString().contains("4999999999999999")); assertFalse(value.toString().contains("987"));
         String error=assertThrows(CodecException.class,()->codec.serialize(value.withCvv("9876"))).getMessage();
         assertFalse(error.contains("9876")); assertFalse(error.contains("4999999999999999"));
+    }
+
+    @Test void sensitiveAccessorsAreNotPublic() throws NoSuchMethodException {
+        assertFalse(java.lang.reflect.Modifier.isPublic(CardRecord.class.getDeclaredMethod("cardNumber").getModifiers()));
+        assertFalse(java.lang.reflect.Modifier.isPublic(CardRecord.class.getDeclaredMethod("cvv").getModifiers()));
     }
 }
