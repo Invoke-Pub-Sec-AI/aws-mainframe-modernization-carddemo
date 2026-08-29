@@ -34,7 +34,13 @@ final class CodecSupport {
 
     static String decode(byte[] source, int offset, int length, Charset charset, String field) {
         try {
-            return strictDecoder(charset).decode(ByteBuffer.wrap(source, offset, length)).toString();
+            String decoded = strictDecoder(charset).decode(ByteBuffer.wrap(source, offset, length)).toString();
+            byte[] reencoded = encode(decoded, charset, field, length);
+            byte[] original = Arrays.copyOfRange(source, offset, offset + length);
+            if (!Arrays.equals(original, reencoded)) {
+                throw invalid(field, "bytes are not reversible in the selected charset", null);
+            }
+            return decoded;
         } catch (CharacterCodingException exception) {
             throw invalid(field, "bytes cannot be decoded", exception);
         }

@@ -12,8 +12,9 @@ does not connect to VSAM, reproduce DD-name resolution, or claim `CBACT02C`/`CBA
 16..24, account ID 25..35, and opaque filler 36..49. `PROVENANCE` metadata on each codec links every field to
 the copybook source. The original misspelling `CARD-EXPIRAION-DATE` is retained in that metadata.
 
-Both codecs require an explicit JDK charset whose characters occupy one byte. Numeric `PIC 9` fields must use
-that charset's encoded digits. This rejection policy is an intentional Java target rule derived from the
+Both codecs require an explicit JDK charset whose characters occupy one byte, and reject any field slice whose
+bytes do not decode and re-encode identically in that charset. Numeric `PIC 9` fields must use that charset's
+encoded digits. This rejection policy is an intentional Java target rule derived from the
 copybooks; the legacy reader programs do not demonstrate equivalent validation. `PIC X` fields are neither
 trimmed nor normalized, and filler is defensively copied and retained byte-for-byte. Exceptions and model
 `toString()` output do not include record contents.

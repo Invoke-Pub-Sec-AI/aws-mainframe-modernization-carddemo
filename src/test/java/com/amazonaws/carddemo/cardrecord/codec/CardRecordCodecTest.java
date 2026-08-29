@@ -69,6 +69,19 @@ class CardRecordCodecTest {
     }
 
     @Test
+    void rejectsSingleByteCharsetAliasBytesThatCannotRoundTrip() {
+        Charset ibm037 = Charset.forName("IBM037");
+        byte[] source = " ".repeat(150).getBytes(ibm037);
+        putEncoded(source, 16, "12345678901", ibm037);
+        putEncoded(source, 27, "987", ibm037);
+        source[0] = 0x25;
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> codec.parse(source, ibm037));
+        assertEquals("invalid fixed-width record field 'cardNumber': "
+                + "bytes are not reversible in the selected charset", error.getMessage());
+    }
+
+    @Test
     void rejectsSerializedWidthAndNumericErrors() {
         CardRecord wrongWidth = new CardRecord(
                 "short", "12345678901", "987", " ".repeat(50), " ".repeat(10), "Y", new byte[59]);
@@ -106,6 +119,11 @@ class CardRecordCodecTest {
 
     private static void put(byte[] target, int offset, String value) {
         byte[] bytes = value.getBytes(StandardCharsets.US_ASCII);
+        System.arraycopy(bytes, 0, target, offset, bytes.length);
+    }
+
+    private static void putEncoded(byte[] target, int offset, String value, Charset charset) {
+        byte[] bytes = value.getBytes(charset);
         System.arraycopy(bytes, 0, target, offset, bytes.length);
     }
 }
