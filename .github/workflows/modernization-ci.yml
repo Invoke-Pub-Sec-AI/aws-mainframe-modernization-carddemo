@@ -2,9 +2,6 @@ name: Modernization CI
 
 on:
   pull_request:
-    paths:
-      - "modern/card-records/**"
-      - ".github/workflows/modernization-ci.yml"
 
 permissions:
   contents: read
