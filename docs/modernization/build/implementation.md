@@ -38,7 +38,7 @@ by operators.
 ## Field and behavior provenance
 
 Offsets and widths come from `app/cpy/CVACT02Y.cpy:5-11` and
-`app/cpy/CVACT03Y.cpy:4-7`; key offsets are corroborated by
+`app/cpy/CVACT03Y.cpy:4-8`; key offsets are corroborated by
 `app/jcl/CARDFILE.jcl` and `app/jcl/XREFFILE.jcl`. Single card output is reconstructed
 from `app/cbl/CBACT02C.cbl:74-80,92-103`; duplicate xref output comes from
 `app/cbl/CBACT03C.cbl:74-80,92-103`, where a successful record is displayed inside the
