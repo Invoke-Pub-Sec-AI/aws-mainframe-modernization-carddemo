@@ -9,10 +9,13 @@ import java.util.Objects;
 /** Codec for the canonical 50-byte CVACT03Y record. */
 public final class CardCrossReferenceRecordCodec implements FixedWidthCodec<CardCrossReferenceRecord> {
     public static final int RECORD_LENGTH = 50;
+    private static final int FILLER_LENGTH = 14;
+    private static final String CUSTOMER_ID = "customerId";
+    private static final String ACCOUNT_ID = "accountId";
     public static final List<FieldProvenance> PROVENANCE = List.of(
             new FieldProvenance("cardNumber", 0, 16, "PIC X(16)", "app/cpy/CVACT03Y.cpy:4-5"),
-            new FieldProvenance("customerId", 16, 9, "PIC 9(09)", "app/cpy/CVACT03Y.cpy:6"),
-            new FieldProvenance("accountId", 25, 11, "PIC 9(11)", "app/cpy/CVACT03Y.cpy:7"),
+            new FieldProvenance(CUSTOMER_ID, 16, 9, "PIC 9(09)", "app/cpy/CVACT03Y.cpy:6"),
+            new FieldProvenance(ACCOUNT_ID, 25, 11, "PIC 9(11)", "app/cpy/CVACT03Y.cpy:7"),
             new FieldProvenance("filler", 36, 14, "PIC X(14)", "app/cpy/CVACT03Y.cpy:8"));
 
     @Override
@@ -27,8 +30,8 @@ public final class CardCrossReferenceRecordCodec implements FixedWidthCodec<Card
             throw new IllegalArgumentException("invalid card cross-reference record length: expected 50 bytes");
         }
         byte[] digits = CodecSupport.digitBytes(charset);
-        CodecSupport.requireDigits(record, 16, 9, digits, "customerId");
-        CodecSupport.requireDigits(record, 25, 11, digits, "accountId");
+        CodecSupport.requireDigits(record, 16, 9, digits, CUSTOMER_ID);
+        CodecSupport.requireDigits(record, 25, 11, digits, ACCOUNT_ID);
         return new CardCrossReferenceRecord(
                 CodecSupport.decode(record, 0, 16, charset, "cardNumber"),
                 CodecSupport.decode(record, 16, 9, charset, "customerId"),
@@ -42,13 +45,15 @@ public final class CardCrossReferenceRecordCodec implements FixedWidthCodec<Card
         byte[] digits = CodecSupport.digitBytes(charset);
         byte[] result = new byte[RECORD_LENGTH];
         CodecSupport.copy(result, 0, CodecSupport.encode(value.cardNumber(), charset, "cardNumber", 16));
-        CodecSupport.copy(result, 16, CodecSupport.encode(value.customerId(), charset, "customerId", 9));
-        CodecSupport.copy(result, 25, CodecSupport.encode(value.accountId(), charset, "accountId", 11));
+        CodecSupport.copy(result, 16, CodecSupport.encode(value.customerId(), charset, CUSTOMER_ID, 9));
+        CodecSupport.copy(result, 25, CodecSupport.encode(value.accountId(), charset, ACCOUNT_ID, 11));
         byte[] filler = value.filler();
-        if (filler.length != 14) throw CodecSupport.invalid("filler", "width must be 14 bytes", null);
+        if (filler.length != FILLER_LENGTH) {
+            throw CodecSupport.invalid("filler", "width must be 14 bytes", null);
+        }
         CodecSupport.copy(result, 36, filler);
-        CodecSupport.requireDigits(result, 16, 9, digits, "customerId");
-        CodecSupport.requireDigits(result, 25, 11, digits, "accountId");
+        CodecSupport.requireDigits(result, 16, 9, digits, CUSTOMER_ID);
+        CodecSupport.requireDigits(result, 25, 11, digits, ACCOUNT_ID);
         return result;
     }
 }

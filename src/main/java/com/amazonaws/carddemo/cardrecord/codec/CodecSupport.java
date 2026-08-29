@@ -11,6 +11,7 @@ import java.util.Arrays;
 import java.util.Objects;
 
 final class CodecSupport {
+    private static final int RADIX = 10;
     private CodecSupport() {}
 
     static byte[] digitBytes(Charset charset) {
@@ -25,7 +26,7 @@ final class CodecSupport {
             byte[] encoded = encode(Character.toString((char) ('0' + i)), charset, "charset-digits", 1);
             digits[i] = encoded[0];
         }
-        if (Arrays.stream(toUnsigned(digits)).distinct().count() != 10) {
+        if (Arrays.stream(toUnsigned(digits)).distinct().count() != RADIX) {
             throw new IllegalArgumentException("charset category: digit encoding is not distinct");
         }
         return digits;
