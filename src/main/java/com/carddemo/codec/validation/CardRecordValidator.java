@@ -20,8 +20,12 @@ public final class CardRecordValidator {
     }
     private static List<ValidationError> validate(FixedWidthRecord record, List<FieldProvenance> fields,
                                                    ValidationProfile profile, List<String> digitFields) {
-        if (record == null || profile == null) throw new IllegalArgumentException("Record and profile must not be null");
-        if (profile == ValidationProfile.NONE) return List.of();
+        if (record == null || profile == null) {
+            throw new IllegalArgumentException("Record and profile must not be null");
+        }
+        if (profile == ValidationProfile.NONE) {
+            return List.of();
+        }
         List<ValidationError> errors = new ArrayList<>();
         for (FieldProvenance field : fields) {
             if (digitFields.contains(field.javaField()) && !asciiDigits(record.fieldBytes(field.javaField()))) {
@@ -32,7 +36,11 @@ public final class CardRecordValidator {
         return List.copyOf(errors);
     }
     private static boolean asciiDigits(byte[] bytes) {
-        for (byte value : bytes) if (value < '0' || value > '9') return false;
+        for (byte value : bytes) {
+            if (value < '0' || value > '9') {
+                return false;
+            }
+        }
         return true;
     }
 }

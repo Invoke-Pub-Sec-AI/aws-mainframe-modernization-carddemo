@@ -5,7 +5,9 @@ public final class CardCrossReferenceCodec {
     private CardCrossReferenceCodec() { }
     public static CardCrossReferenceRecord parse(byte[] input) { return new CardCrossReferenceRecord(input); }
     public static byte[] serialize(CardCrossReferenceRecord record) {
-        if (record == null) throw new IllegalArgumentException("Card cross-reference record must not be null");
+        if (record == null) {
+            throw new IllegalArgumentException("Card cross-reference record must not be null");
+        }
         return record.rawBytes();
     }
 }

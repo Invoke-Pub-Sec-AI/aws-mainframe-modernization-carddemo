@@ -5,7 +5,9 @@ public final class CardRecordCodec {
     private CardRecordCodec() { }
     public static CardRecord parse(byte[] input) { return new CardRecord(input); }
     public static byte[] serialize(CardRecord record) {
-        if (record == null) throw new IllegalArgumentException("Card record must not be null");
+        if (record == null) {
+            throw new IllegalArgumentException("Card record must not be null");
+        }
         return record.rawBytes();
     }
 }
