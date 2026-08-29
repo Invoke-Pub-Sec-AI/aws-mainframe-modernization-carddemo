@@ -1,0 +1,22 @@
+name: Modernization CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  java-21-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Verify Java slice
+        run: mvn --batch-mode --no-transfer-progress clean verify
