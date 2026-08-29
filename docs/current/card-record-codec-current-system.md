@@ -44,12 +44,11 @@ filler preservation, selected validation behavior, defensive raw-array copies,
 and contiguous provenance (`CardRecordCodecTest.java:11-61`). They do not
 execute a legacy program or compare records against a legacy runtime.
 
-PMD quickstart, Semgrep auto (165 rules/12 Java files), and Gitleaks no-git
-scan each completed with exit 0 and no findings/leaks. SpotBugs completed with
-exit 0 but reported `CT_CONSTRUCTOR_THROW` at
-`AbstractFixedWidthRecord.java:13`; this is unresolved advisory quality
-evidence. `trivy` and `osv-scanner` were unavailable. For raw command results
-and review rationale, see `docs/review/independent-card-record-codec-review.md`.
+PMD quickstart, Semgrep auto (165 rules/12 Java files), Gitleaks no-git scan,
+and SpotBugs each completed with exit 0 and no findings at repair commit
+`10c6e6f54fdde57e52cef7a9ba5209e6bdbaadab`. `trivy` and `osv-scanner` were
+unavailable. For raw command results and review rationale, see
+`docs/review/independent-card-record-codec-review.md`.
 
 The repository workflow `.github/workflows/modernization-ci.yml` is scoped to
 pull requests to `main`, grants `contents: read`, uses Temurin 21, and runs
@@ -66,7 +65,19 @@ referential/duplicate rules, VSAM key/collation/restart behavior, reader status
 and `CEE3ABD` handling, and the xref reader's observed display asymmetry.
 
 The current code is a carefully bounded data-layout codec, not an evidence-
-complete functional replacement for CBACT02C or CBACT03C. The review also
-identified untested public negative contracts (`serialize(null)`, xref null
-parse, field-slice error/copy cases, validator null arguments), which should
-be considered before declaring implementation acceptance.
+complete functional replacement for CBACT02C or CBACT03C.
+
+## Re-verified repair state
+
+At repair commit `10c6e6f54fdde57e52cef7a9ba5209e6bdbaadab`, the codec moved
+input validation into `RawFixedWidthRecord.create` before its private
+constructor (`RawFixedWidthRecord.java:12-25`). Independent SpotBugs execution
+then reported no findings, resolving the earlier `CT_CONSTRUCTOR_THROW` result
+for this exact revision. The added tests directly cover the previously missing
+public null and field-slice error/defensive-copy contracts
+(`CardRecordCodecTest.java:27-53`); independent Maven verification passed 10
+tests with zero failures/errors/skips. PMD, Semgrep, and Gitleaks also reran
+cleanly at this head.
+
+These repaired test and scanner outcomes do not reduce the stated legacy,
+operational, hosted-review, or human-acceptance gaps.

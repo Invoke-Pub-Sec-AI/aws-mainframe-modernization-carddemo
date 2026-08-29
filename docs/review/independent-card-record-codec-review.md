@@ -94,3 +94,35 @@ security controls, hosted check result, reviews/protection, and human
 acceptance are unverified or outside this slice. No GUI was produced, so new
 GUI screenshots are not applicable. The implementation is suitable for root
 PM repair/publication decisions, but this review is not human acceptance.
+
+## Re-review addendum: repair commit `10c6e6f54fdde57e52cef7a9ba5209e6bdbaadab`
+
+The repair was independently inspected and executed at the exact commit above.
+It replaces the throwing base-class constructor with factory validation before
+the private `RawFixedWidthRecord` constructor (`RawFixedWidthRecord.java:12-25`)
+and delegates from the two final public record wrappers
+(`CardRecord.java:4-12`, `CardCrossReferenceRecord.java:4-13`). SpotBugs at
+`-effort:max -low` produced no output and exit 0. The prior
+`CT_CONSTRUCTOR_THROW` finding is therefore **resolved at this revision**, not
+merely waived.
+
+The repair also adds direct tests for xref null parsing, both null
+serialization contracts, field-slice extraction/copy/invalid-name handling,
+and null record/profile validation (`CardRecordCodecTest.java:27-53`).
+`mvn -B verify` executed 10 tests with 0 failures/errors/skips. This resolves
+the previously reported negative-path coverage gap for those declared public
+contracts.
+
+```text
+$ mvn -B verify                 -> exit 0; 10 tests, 0 failures/errors/skips
+$ pmd check ...quickstart.xml   -> exit 0; no findings
+$ spotbugs -textui -effort:max -low target/classes -> exit 0; no findings
+$ semgrep --config auto --no-git-ignore src/main/java
+  -> exit 0; 0 findings; 165 rules; 12 files
+$ gitleaks detect --source . --no-git --redact -> exit 0; no leaks found
+```
+
+This changes no legacy-equivalence conclusion. Charset/CCSID, physical legacy
+fixtures, filler and `PIC 9` conventions, business/VSAM/runtime behavior,
+hosted checks, reviews/protection, and human acceptance remain unverified or
+outside scope.
