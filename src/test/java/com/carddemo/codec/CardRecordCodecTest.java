@@ -26,10 +26,31 @@ class CardRecordCodecTest {
     }
     @Test void rejectsNullAndIncorrectLengthsWithoutPadding() {
         assertThrows(IllegalArgumentException.class, () -> CardRecordCodec.parse(null));
+        assertThrows(IllegalArgumentException.class, () -> CardCrossReferenceCodec.parse(null));
         assertThrows(IllegalArgumentException.class, () -> CardRecordCodec.parse(new byte[149]));
         assertThrows(IllegalArgumentException.class, () -> CardRecordCodec.parse(new byte[151]));
         assertThrows(IllegalArgumentException.class, () -> CardCrossReferenceCodec.parse(new byte[49]));
         assertThrows(IllegalArgumentException.class, () -> CardCrossReferenceCodec.parse(new byte[51]));
+    }
+    @Test void codecsRejectNullRecordsForSerialization() {
+        assertThrows(IllegalArgumentException.class, () -> CardRecordCodec.serialize(null));
+        assertThrows(IllegalArgumentException.class, () -> CardCrossReferenceCodec.serialize(null));
+    }
+    @Test void fieldBytesReturnsValidIndependentSlicesAndRejectsInvalidNames() {
+        byte[] source = bytes(CardRecordLayout.LENGTH); CardRecord record = CardRecordCodec.parse(source);
+        assertArrayEquals(java.util.Arrays.copyOfRange(source, 0, 16), record.fieldBytes("cardNumber"));
+        byte[] field = record.fieldBytes("filler"); field[0] = 99;
+        assertNotEquals(99, record.fieldBytes("filler")[0]);
+        assertThrows(IllegalArgumentException.class, () -> record.fieldBytes(null));
+        assertThrows(IllegalArgumentException.class, () -> record.fieldBytes("missing"));
+    }
+    @Test void validatorRejectsNullRecordOrProfile() {
+        CardRecord card = CardRecordCodec.parse(bytes(CardRecordLayout.LENGTH));
+        CardCrossReferenceRecord xref = CardCrossReferenceCodec.parse(bytes(CardCrossReferenceLayout.LENGTH));
+        assertThrows(IllegalArgumentException.class, () -> CardRecordValidator.validate((CardRecord) null, ValidationProfile.NONE));
+        assertThrows(IllegalArgumentException.class, () -> CardRecordValidator.validate(card, null));
+        assertThrows(IllegalArgumentException.class, () -> CardRecordValidator.validate((CardCrossReferenceRecord) null, ValidationProfile.NONE));
+        assertThrows(IllegalArgumentException.class, () -> CardRecordValidator.validate(xref, null));
     }
     @Test void asciiPic9IsOptInAndReportsValueFreeProvenance() {
         byte[] source = bytes(CardRecordLayout.LENGTH); fillAsciiDigits(source, 16, 30);
