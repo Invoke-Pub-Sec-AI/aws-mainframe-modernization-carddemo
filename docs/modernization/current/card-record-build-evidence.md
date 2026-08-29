@@ -15,6 +15,11 @@ and commands recorded here. Passing fixture checks prove compatibility with
 the repository data, not host runtime or production CCSID equivalence. Human
 acceptance remains pending.
 
+Final verification and independent re-review were performed at integrated head
+`f612282a6d5cabd951c7bb1db626b715e93b5b77`. The later evidence-publication
+commit, if any, changes documentation only and does not broaden the reviewed
+runtime claim.
+
 ## Build and test result
 
 Environment observed on 2026-08-29 UTC: Eclipse Temurin OpenJDK `21.0.12` and
@@ -45,9 +50,9 @@ accessors (and the card CVV accessor) were public despite the approved
 redaction boundary, and that injected stream-failure/temp-creation tests were
 missing. The repair restricts full PAN/CVV access to codec-package internals,
 adds explicit last-four accessors and public-API tests, and adds input-read,
-output-write, and exclusive sibling-temp seam tests. The repaired head is
-subject to a fresh exact-head review; the earlier review is not a passing
-verdict for the repair.
+output-write, and exclusive sibling-temp seam tests. A fresh independent review
+passed at `f612282`; the earlier review was not used as the verdict for the
+repair.
 
 The packaged executable was also invoked directly from the repository root:
 
@@ -70,7 +75,8 @@ and `b07ab2e5fa2500501c1dcaffe478ee74c4562a290174020a093dfa6f0e6325d3`.
   Four files matching Semgrep ignore behavior were skipped; this was a bounded
   Java ruleset, not a claim of complete repository security coverage.
 - `gitleaks detect --source . --no-banner --redact --exit-code 1` with Gitleaks
-  `8.30.1`: 9 commits and approximately 3.71 MB scanned, no leaks found.
+  `8.30.1`: the final rerun scanned 12 commits and approximately 3.72 MB, with
+  no leaks found.
 - An initial `semgrep --config auto --metrics=off` attempt was unavailable
   because that Semgrep mode requires metrics; the explicit `p/java` scan above
   was used instead.
