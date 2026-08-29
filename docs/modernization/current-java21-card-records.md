@@ -24,6 +24,18 @@ partial trailing block with its zero-based record index. `AsciiXrefLineImporter`
 repository's exact 36-byte ASCII rows terminated by LF or CRLF; it appends 14 ASCII-compatible encoded spaces
 before invoking the canonical 50-byte codec. It does not broaden canonical xref parsing.
 
+The implemented component flow is `CardRecordCli` (`...cardrecord.cli`) -> `FixedBlockProcessor` or the
+isolated `AsciiXrefLineImporter` (`...cardrecord.io`) -> `CardRecordCodec` or
+`CardCrossReferenceRecordCodec` (`...cardrecord.codec`) -> immutable `CardRecord` or
+`CardCrossReferenceRecord` values (`...cardrecord.model`). The CLI owns paths, option parsing, exit codes, and
+redacted diagnostics; stream adapters own framing; codecs own fixed byte offsets, digit representation, and
+the source-linked `PROVENANCE` tables; models own values and defensively copied filler. The implementation
+anchors are `src/main/java/com/amazonaws/carddemo/cardrecord/cli/CardRecordCli.java`,
+`src/main/java/com/amazonaws/carddemo/cardrecord/io/FixedBlockProcessor.java`,
+`src/main/java/com/amazonaws/carddemo/cardrecord/io/AsciiXrefLineImporter.java`,
+`src/main/java/com/amazonaws/carddemo/cardrecord/codec/CardRecordCodec.java`, and
+`src/main/java/com/amazonaws/carddemo/cardrecord/codec/CardCrossReferenceRecordCodec.java`.
+
 ## Build and command use
 
 Build and run the complete unit, integration, coverage, PMD, and SpotBugs gates:
@@ -46,9 +58,13 @@ java -jar target/card-record-modernization-1.0.0-SNAPSHOT.jar \
 file. Exit statuses are 0 success, 64 command/option error, 65 data/validation error, and 74 I/O error.
 Diagnostics identify only an error category and, where known, a record index.
 
+Output creation is not transactional: validation or I/O failure after an earlier record was written leaves a
+partial new file. Operational callers should select a temporary destination, remove it after failure, and
+rename it only after exit 0. Atomic rename, reconciliation, and rollback remain deployment responsibilities.
+
 ## Verification and limits
 
-Tests cover all declared widths and numeric ranges, non-space filler, defensive copying, ASCII and explicit
+Tests cover all declared widths and numeric-field digit representation, non-space filler, defensive copying, ASCII and explicit
 IBM1047 byte identity, variable-width/unencodable charset rejection, fragmented reads, order, truncation,
 35/36/37-byte importer cases, LF/CRLF, CLI exits, same-path prevention, redaction, and repository fixtures.
 Repository EBCDIC blocks are byte-identical under an explicit IBM1047 interpretation, but the repository does
@@ -57,5 +73,6 @@ ASCII xref rows pass only through the importer.
 
 No GUI is present, so screenshots are not applicable. Production code-page confirmation, approved production
 records, a mainframe behavior oracle, VSAM key/index and collation checks, operational extraction/cutover,
-reconciliation, rollback, and product approval of strict `PIC 9` rejection remain required. Human acceptance
-is pending.
+reconciliation, rollback, product approval of strict `PIC 9` rejection, and stronger environment reproducibility
+(a Maven wrapper/toolchain and dependency checksum lock) remain required. Direct dependency and plugin versions
+are pinned, but those controls are not present. Human acceptance is pending.

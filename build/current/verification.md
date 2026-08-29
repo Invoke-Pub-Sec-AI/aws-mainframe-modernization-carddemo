@@ -41,3 +41,13 @@ digests. The two Markdown stage artifacts that carry this evidence are separatel
 These checks establish codec/build behavior against reviewed layouts and fixtures only. They do not establish
 VSAM behavior, production encoding, mainframe display/error equivalence, or human acceptance. No GUI exists;
 screenshot evidence is not applicable.
+
+## Independent review rerun
+
+At exact integrated implementation head `f075794ebf4f1c9cd4997b9c92c463c533f55006`, the independent review
+manager reran `mvn -B clean verify` on 2026-08-29 UTC: exit 0, 28 tests with zero failures/errors/skips, empty
+PMD 7.14.0 output under the configured rulesets, and SpotBugs 4.9.4 with zero bugs/errors/missing classes. The
+manager also ran explicit Semgrep Java/security-audit community configurations (88 applicable rules over 10
+tracked Java files, zero findings), Gitleaks over the eight modernization commits (zero leaks), and executable
+byte comparisons for both IBM1047 EBCDIC fixtures (identical). Full commands, scanner-scope limitations, and
+residual findings are in `docs/modernization/independent-review.md`.
