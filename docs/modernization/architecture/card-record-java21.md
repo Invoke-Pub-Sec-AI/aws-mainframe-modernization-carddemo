@@ -110,8 +110,9 @@ Diagnostics may include record ordinal, record type, field name, byte range,
 and error category. In particular, the legacy `DISPLAY` of the full card record
 is intentionally not reproduced because it exposes CVV
 (`app/cbl/CBACT02C.cbl:74-80`). The CLI output is a binary file only; metrics are
-aggregate counts. Files inherit normal process permissions; the slice does not
-claim encryption or secure deletion.
+aggregate counts. Inputs retain their existing permissions; newly created
+output follows the owner-only POSIX/non-POSIX residual rule below. The slice
+does not claim encryption or secure deletion.
 
 ## Executable seam
 

@@ -70,10 +70,12 @@ missing publication is a gate, not a passing check.
   inputs, order, truncated tail, I/O/encoding/validation failures, overwrite
   policy, no partial output, idempotent identical invocation, and redaction.
   Non-digit `PIC 9` data parses and round-trips at codec level with an `ERROR`
-  finding, while the strict CLI returns `INVALID_RECORD` and leaves neither a
-  final output nor a temporary file. Tests also cover input/output alias and
-  symlink rejection, exclusive temp creation, POSIX `0600` where supported,
-  cleanup failures, and fail-closed behavior when atomic replacement is absent.
+  finding, while the strict CLI returns `INVALID_RECORD`, creates or replaces
+  no final output, and leaves no temporary file. Tests prove both that an absent
+  final remains absent and that a pre-existing final remains byte-identical.
+  They also cover input/output alias and symlink rejection, exclusive temp
+  creation, POSIX `0600` where supported, cleanup failures, and fail-closed
+  behavior when atomic replacement is absent.
 
 ### W6 — Integrated assurance and documentation
 
