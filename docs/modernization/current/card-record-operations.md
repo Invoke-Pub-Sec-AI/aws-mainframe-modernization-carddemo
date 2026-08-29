@@ -23,8 +23,9 @@ java -jar modern/card-records/target/card-records-1.0.0-SNAPSHOT.jar roundtrip -
 
 The charset is mandatory and allow-listed to `US-ASCII` or `IBM1047`; neither
 choice asserts the unknown production CCSID. Use `--overwrite` explicitly to
-replace an existing regular output. Input and output must be distinct,
-non-symlink paths.
+replace an existing regular output. The CLI checks that input and output are
+distinct, regular endpoint paths and rejects observed endpoint symlinks; these
+checks do not eliminate parent-path or time-of-check/time-of-use races.
 
 ## Exit contract
 

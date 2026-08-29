@@ -6,8 +6,9 @@ This architecture covers only the `CVACT02Y` 150-byte card record and
 `CVACT03Y` 50-byte card cross-reference record read by `CBACT02C` and
 `CBACT03C`. It is derived from immutable legacy source
 `59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e` and the reviewed estate document
-`docs/modernization/legacy/card-record-estate.md`. The current documentation
-commit is `d6b317ec7795c4d787dcdaf1dbbfb151608ad4f3`.
+`docs/modernization/legacy/card-record-estate.md`. The architecture was first
+committed at `f128ffb8a0acaa745c279fc5461ce2c8464e87bc`; current revision state is
+tracked in `docs/modernization/current/README.md`.
 
 The source proves declared layouts, sequential read control flow, and COBOL
 file-status branches. It does not provide a host execution oracle, production
@@ -54,9 +55,9 @@ at `app/cbl/CBACT02C.cbl:29-40` and `app/cbl/CBACT03C.cbl:29-40`.
 
 The public codec contract accepts and returns `byte[]` of exactly 150 or 50
 bytes and requires an explicitly supplied, allow-listed single-byte `Charset`.
-The CLI requires `--charset`; supported initial values are US-ASCII and an
-explicit EBCDIC charset available in the JDK (expected IBM1047, verified at
-build/runtime before advertising it). There is no platform-default fallback.
+The CLI requires `--charset`; supported values are US-ASCII and IBM1047. The
+Java 21 tests verify IBM1047 availability and fixture use, but this does not
+identify the production CCSID. There is no platform-default fallback.
 
 Parsing retains an immutable copy of the complete input and the filler slices.
 An unchanged parsed value serializes to the original bytes exactly, including
@@ -109,8 +110,8 @@ risk is documented rather than represented as solved.
 Diagnostics may include record ordinal, record type, field name, byte range,
 and error category. In particular, the legacy `DISPLAY` of the full card record
 is intentionally not reproduced because it exposes CVV
-(`app/cbl/CBACT02C.cbl:74-80`). The CLI output is a binary file only; metrics are
-aggregate counts. Inputs retain their existing permissions; newly created
+(`app/cbl/CBACT02C.cbl:74-80`). The CLI output is a binary file only; stdout
+reports generic success rather than record data or counts. Inputs retain their existing permissions; newly created
 output follows the owner-only POSIX/non-POSIX residual rule below. The slice
 does not claim encryption or secure deletion.
 
@@ -119,7 +120,7 @@ does not claim encryption or secure deletion.
 The initial CLI is equivalent to:
 
 ```text
-card-records roundtrip --type card|xref --charset <name> --input <path> --output <path>
+card-records roundtrip --type card|xref --charset <name> --input <path> --output <path> [--overwrite]
 ```
 
 It reads fixed chunks, fails on a trailing partial record, parses and validates
@@ -203,8 +204,8 @@ uses counts/hashes/categories rather than record text.
 ## Assumptions, gaps, and acceptance
 
 Production CCSID, host ordering, malformed-host-data behavior, and business
-value sets remain unknown. IBM1047 availability must be tested; no charset is
-inferred from a filename. No legacy runtime comparison is possible with current
+value sets remain unknown. IBM1047 is tested in the current Java runtime, but
+no production charset is inferred from a filename. No legacy runtime comparison is possible with current
 evidence. Human acceptance remains pending.
 
 Architecture acceptance requires source-linked offsets, explicit encoding and
