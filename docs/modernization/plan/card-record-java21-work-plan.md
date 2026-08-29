@@ -8,6 +8,12 @@ and baseline execution `baseline-59cc6c2-v1`. Work stays on the run-owned branch
 Each task is a focused commit after its acceptance checks pass. Allowed roots
 are explicitly bounded below; unrelated legacy files and `main` are not edited.
 
+Before W1, publish the reviewed architecture and this work plan through the
+approved runner evidence seam. Record each returned artifact reference and
+digest plus the exact Git revision in Project Memory. Implementation must not
+treat the documents as accepted merely because they exist in Git; failed or
+missing publication is a gate, not a passing check.
+
 ## Ordered tasks
 
 ### W1 — Maven and CI scaffold
@@ -63,6 +69,11 @@ are explicitly bounded below; unrelated legacy files and `main` are not edited.
 - **Acceptance:** executable tests cover both types, empty and multi-record
   inputs, order, truncated tail, I/O/encoding/validation failures, overwrite
   policy, no partial output, idempotent identical invocation, and redaction.
+  Non-digit `PIC 9` data parses and round-trips at codec level with an `ERROR`
+  finding, while the strict CLI returns `INVALID_RECORD` and leaves neither a
+  final output nor a temporary file. Tests also cover input/output alias and
+  symlink rejection, exclusive temp creation, POSIX `0600` where supported,
+  cleanup failures, and fail-closed behavior when atomic replacement is absent.
 
 ### W6 — Integrated assurance and documentation
 
@@ -86,6 +97,9 @@ are explicitly bounded below; unrelated legacy files and `main` are not edited.
 - **Acceptance:** exact source/head SHAs recorded; at least one terminal-success
   repository-hosted check is observed at exact PR head; absent reviews or branch
   protection are recorded as not observed; PR stays draft and is not merged.
+  Independent-review evidence identifies the reviewed commit. Any consequential
+  correction after that review invalidates the verdict and requires independent
+  re-review of the repaired exact head before delivery acceptance.
 
 ## Integration, reconciliation, and rollback gate
 

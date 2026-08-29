@@ -68,13 +68,25 @@ unmappable input actions are `REPORT`, never replacement.
 
 ## Validation and errors
 
-`parse` rejects null and wrong-length input. It reports field/range/reason but
-never raw record data. Display numeric fields are checked for encoded decimal
-digits without converting them to numbers. Card number and character fields
+`parse(byte[], Charset)` rejects null, a wrong byte length, or undecodable bytes
+and otherwise returns an immutable record, including when a declared `PIC 9`
+field contains non-digits. `validate(record)` returns an ordered list of typed
+findings with severity `ERROR`; the initial policy emits `ERROR` for each
+non-display-digit `PIC 9` field. It reports field/range/reason but never raw
+record data. Display numeric fields are checked for encoded decimal digits
+without converting them to numbers. Card number and character fields
 retain their bytes; no Luhn, date, `Y/N`, alphabetic-name, referential-integrity,
 or uniqueness rule is claimed by default. Those rules are unproven or specific
 to the online updater (`app/cbl/COCRDUPC.cbl:762-943`). Optional future policy
 validation must be separate from lossless parsing.
+
+The `roundtrip` CLI is strict: it validates every parsed record and treats any
+`ERROR` finding as `INVALID_RECORD`. It emits only redacted diagnostics, does
+not commit an output file, and deletes its temporary output. Thus the codec can
+losslessly inspect source-shaped but invalid data while the executable refuses
+to publish it. Tests must prove that non-digit data parses, produces the named
+finding, serializes unchanged through the codec, and causes the strict CLI to
+fail without a final or residual temporary output.
 
 Errors are stable categories: `USAGE`, `INPUT_IO`, `TRUNCATED_RECORD`,
 `INVALID_RECORD`, `ENCODING`, and `OUTPUT_IO`. The CLI returns distinct,
@@ -115,6 +127,17 @@ Unlike VSAM, it provides no keyed lookup or alternate index. Unlike the legacy
 readers, it does not reproduce start/end banners, duplicate xref display, file
 status numbers, or `CEE3ABD 999`; these are explicit incompatibilities whose
 migration path is operational mapping to the documented CLI exit categories.
+
+The output path must not alias the input after normalized absolute-path and,
+where available, same-file checks. A sibling temporary file uses an
+unpredictable name and exclusive creation; it is never opened through a
+caller-supplied symlink. On POSIX file stores it is created owner-read/write
+only (`0600`) and the final file retains that mode. On stores without POSIX
+attributes, provider-default ACLs are an explicit residual risk that deployment
+must constrain. Every failure path attempts temp cleanup and reports cleanup
+failure without exposing data. Existing final output is rejected unless
+overwrite is explicit. Publication requires `ATOMIC_MOVE`; unsupported atomic
+replacement fails closed rather than falling back to a visible partial copy.
 
 ## Build, tests, and CI
 
