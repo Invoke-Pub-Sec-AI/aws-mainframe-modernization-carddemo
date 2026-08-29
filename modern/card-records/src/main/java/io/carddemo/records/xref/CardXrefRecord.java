@@ -1,5 +1,6 @@
 package io.carddemo.records.xref;
 
+import io.carddemo.records.codec.FixedWidth;
 import java.nio.charset.Charset;
 import java.util.Arrays;
 import java.util.Objects;
@@ -17,7 +18,8 @@ public final class CardXrefRecord {
     public byte[] filler(){return filler.clone();} Charset charset(){return charset;} byte[] original(){return original.clone();}
     boolean unchangedFrom(CardXrefRecord d){return cardNumber.equals(d.cardNumber)&&customerId.equals(d.customerId)&&accountId.equals(d.accountId)&&Arrays.equals(filler,d.filler);}
     public CardXrefRecord withCardNumber(String v){return copy(v,customerId,accountId,filler);} public CardXrefRecord withCustomerId(String v){return copy(cardNumber,v,accountId,filler);}
-    public CardXrefRecord withAccountId(String v){return copy(cardNumber,customerId,v,filler);} public CardXrefRecord withFiller(byte[] v){return copy(cardNumber,customerId,accountId,v);}
+    public CardXrefRecord withAccountId(String v){return copy(cardNumber,customerId,v,filler);}
+    public CardXrefRecord withFiller(byte[] v){return copy(cardNumber,customerId,accountId,FixedWidth.requireBytes(v,14,"filler"));}
     private CardXrefRecord copy(String pan,String cust,String acct,byte[] fill){return new CardXrefRecord(pan,cust,acct,fill,original,charset);}
     @Override public String toString(){return "CardXrefRecord[cardNumber=REDACTED, customerId=REDACTED, accountId=REDACTED]";}
 }

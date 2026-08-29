@@ -22,5 +22,13 @@ class CardXrefRecordCodecTest {
         assertThrows(CodecException.class,()->codec.serialize(r.withAccountId("1")));}
     @Test void copiesFillerAndRedactsRendering(){CardXrefRecord r=codec.parse(record("000000123","00000000456"),SupportedCharsets.ascii());byte[] f=r.filler();f[0]='X';
         assertNotEquals('X',r.filler()[0]);assertFalse(r.toString().contains("4999999999999999"));}
+    @Test void editedFillerMustHaveExactlyFourteenBytesAndIsCopied(){CardXrefRecord r=codec.parse(record("000000123","00000000456"),SupportedCharsets.ascii());
+        for(byte[] filler:new byte[][]{new byte[13],new byte[15]}){CodecException error=assertThrows(CodecException.class,()->r.withFiller(filler));
+            assertEquals(CodecException.Category.LENGTH,error.category());assertEquals("filler has wrong byte length",error.getMessage());}
+        CodecException nullError=assertThrows(CodecException.class,()->r.withFiller(null));assertEquals(CodecException.Category.LENGTH,nullError.category());
+        assertEquals("filler bytes are required",nullError.getMessage());byte[] filler=r.filler();CardXrefRecord edited=r.withFiller(filler);filler[0]='X';assertNotEquals('X',edited.filler()[0]);}
+    @Test void unmappableEditedTextHasStableRedactedError(){CardXrefRecord r=codec.parse(record("000000123","00000000456"),SupportedCharsets.ascii());
+        CodecException error=assertThrows(CodecException.class,()->codec.serialize(r.withCustomerId("é"+" ".repeat(8))));
+        assertEquals(CodecException.Category.ENCODING,error.category());assertEquals("customerId cannot be encoded",error.getMessage());assertFalse(error.getMessage().contains("é"));}
     @Test void fullPanAccessorIsNotPublic() throws NoSuchMethodException {assertFalse(java.lang.reflect.Modifier.isPublic(CardXrefRecord.class.getDeclaredMethod("cardNumber").getModifiers()));}
 }

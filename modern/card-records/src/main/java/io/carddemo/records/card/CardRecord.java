@@ -1,5 +1,6 @@
 package io.carddemo.records.card;
 
+import io.carddemo.records.codec.FixedWidth;
 import java.nio.charset.Charset;
 import java.util.Arrays;
 import java.util.Objects;
@@ -41,7 +42,10 @@ public final class CardRecord {
     public CardRecord withEmbossedName(String value) { return copy(cardNumber, accountId, cvv, value, expirationDate, activeStatus, filler); }
     public CardRecord withExpirationDate(String value) { return copy(cardNumber, accountId, cvv, embossedName, value, activeStatus, filler); }
     public CardRecord withActiveStatus(String value) { return copy(cardNumber, accountId, cvv, embossedName, expirationDate, value, filler); }
-    public CardRecord withFiller(byte[] value) { return copy(cardNumber, accountId, cvv, embossedName, expirationDate, activeStatus, value); }
+    public CardRecord withFiller(byte[] value) {
+        return copy(cardNumber, accountId, cvv, embossedName, expirationDate, activeStatus,
+                FixedWidth.requireBytes(value, 59, "filler"));
+    }
     private CardRecord copy(String pan, String acct, String code, String name, String expiry, String active, byte[] fill) {
         return new CardRecord(pan, acct, code, name, expiry, active, fill, original, charset);
     }

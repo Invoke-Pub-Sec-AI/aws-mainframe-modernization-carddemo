@@ -30,7 +30,9 @@ class CardRecordCodecTest {
     @Test void inputAndFillerAreDefensivelyCopied() {
         byte[] bytes = record("00000000123", "007"); CardRecord value = codec.parse(bytes, SupportedCharsets.ascii());
         byte first = codec.serialize(value)[0]; bytes[0] = 'X'; byte[] filler = value.filler(); filler[0] = 'X';
+        byte[] editedFiller = value.filler(); CardRecord edited = value.withFiller(editedFiller); editedFiller[0] = 'X';
         assertEquals(first, codec.serialize(value)[0]); assertNotEquals('X', value.filler()[0]);
+        assertNotEquals('X', edited.filler()[0]);
     }
 
     @Test void policyFindingsDoNotPreventLosslessParsing() {
@@ -57,6 +59,18 @@ class CardRecordCodecTest {
         assertThrows(CodecException.class,()->codec.serialize(value.withCvv("12")));
         assertEquals(CodecException.Category.ENCODING,assertThrows(CodecException.class,
                 ()->codec.serialize(value.withEmbossedName("é"+" ".repeat(49)))).category());
+    }
+
+    @Test void editedFillerMustHaveExactlyFiftyNineBytes() {
+        CardRecord value=codec.parse(record("00000000123","007"),SupportedCharsets.ascii());
+        for (byte[] filler : new byte[][] { new byte[58], new byte[60] }) {
+            CodecException error=assertThrows(CodecException.class,()->value.withFiller(filler));
+            assertEquals(CodecException.Category.LENGTH,error.category());
+            assertEquals("filler has wrong byte length",error.getMessage());
+        }
+        CodecException nullError=assertThrows(CodecException.class,()->value.withFiller(null));
+        assertEquals(CodecException.Category.LENGTH,nullError.category());
+        assertEquals("filler bytes are required",nullError.getMessage());
     }
 
     @Test void renderingAndErrorsRedactSensitiveValues() {

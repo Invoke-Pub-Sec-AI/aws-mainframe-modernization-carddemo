@@ -16,6 +16,14 @@ public final class FixedWidth {
         return bytes.clone();
     }
 
+    public static byte[] requireBytes(byte[] bytes, int length, String field) {
+        if (bytes == null) throw new CodecException(CodecException.Category.LENGTH, field + " bytes are required");
+        if (bytes.length != length) {
+            throw new CodecException(CodecException.Category.LENGTH, field + " has wrong byte length");
+        }
+        return bytes.clone();
+    }
+
     public static String decode(byte[] bytes, int start, int end, Charset charset, String field) {
         try {
             return charset.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
