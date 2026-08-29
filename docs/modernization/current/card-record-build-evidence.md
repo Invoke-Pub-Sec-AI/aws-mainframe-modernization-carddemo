@@ -98,3 +98,47 @@ legacy full-record display to avoid exposing PAN, CVV, and embossed name.
 No GUI is produced, so screenshot evidence is not applicable. Repository-host
 checks, reviews, and base-branch protection are delivery-stage evidence and
 are not asserted by this local build record.
+
+## Fixed-width repair verification
+
+Independent review finding R1 was repaired in focused commits `35e165b`
+(filler validation and tests) and `082eb6d` (all-pull-request CI trigger). The
+exact locally verified repair head is
+`082eb6dd979353ce1a8533e97b640b6cac703497`, descended from controlled source
+`59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e` through review head
+`178714042cd1469a32b9644042d44ce9ad0329e7`.
+
+`CardRecord.withFiller` now requires exactly 59 bytes and
+`CardXrefRecord.withFiller` exactly 14 bytes. Null, short, and long edits fail
+with stable redacted `CodecException` length errors, and accepted arrays are
+defensively copied. Unmappable edited text continues to fail with a stable
+redacted encoding error. Tests explicitly cover these boundaries.
+
+The repair manager personally ran the following at the repaired head on
+Eclipse Temurin Java 21.0.12 and Maven 3.8.7:
+
+```text
+mvn --batch-mode --no-transfer-progress clean verify
+BUILD SUCCESS
+Tests run: 38, Failures: 0, Errors: 0, Skipped: 0
+PMD 7.7.0: passed
+SpotBugs 4.8.6.6: 0 bugs, 0 errors
+
+semgrep scan --config p/java --error --metrics=off modern/card-records/src
+60 rules, 11 tracked Java targets, 0 findings; 4 ignored test files disclosed
+
+gitleaks detect --source . --no-banner --redact --exit-code 1
+14 commits, approximately 3.73 MB, no leaks
+```
+
+The packaged JAR was rerun over all 50 card and 50 cross-reference IBM1047
+fixture records. Both commands returned `SUCCESS`, both `cmp` checks returned
+zero, and input/output SHA-256 values remained respectively
+`b5d968b6865bd48fb45928ef6cacce9b6aacdaec7b51cfcc9819b9fafcaed3e5`
+and `b07ab2e5fa2500501c1dcaffe478ee74c4562a290174020a093dfa6f0e6325d3`.
+
+The workflow retains least-privilege `contents: read` permissions and now runs
+for every `pull_request`, so documentation-only exact heads are eligible for a
+hosted Java 21 result. A hosted result is delivery evidence and is not claimed
+by this local repair. The prior residual boundaries, unavailable dependency
+scanners, lack of GUI, and pending human acceptance remain unchanged.
